@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multi-User Chat</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card shadow">
+          <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Chat System Socket Programming App</h4>
+          </div>
+          <div class="card-body" style="height: 400px; overflow-y: scroll;" id="chatBox">
+            <ul class="list-unstyled" id="messages"></ul>
+          </div>
+          <div class="card-footer d-flex">
+            <input id="message" class="form-control me-2" type="text" placeholder="Type your message...">
+            <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Username Modal -->
+  <div class="modal" tabindex="-1" id="usernameModal" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Enter Your Username</h5>
+        </div>
+        <div class="modal-body">
+          <input type="text" class="form-control" id="usernameInput" placeholder="e.g., Alice">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="setUsername()">Join Chat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let username = '';
+
+    const messageInput = document.getElementById('message');
+    const messagesList = document.getElementById('messages');
+    const chatBox = document.getElementById('chatBox');
+
+    socket.on('connect', () => {
+      const usernameModal = new bootstrap.Modal(document.getElementById('usernameModal'));
+      usernameModal.show();
+    });
+
+    function setUsername() {
+      const input = document.getElementById('usernameInput');
+      const name = input.value.trim();
+      if (name !== '') {
+        username = name;
+        socket.emit('join', username);
+        bootstrap.Modal.getInstance(document.getElementById('usernameModal')).hide();
+      }
+    }
+
+    socket.on('message', msg => {
+      const li = document.createElement('li');
+      li.classList.add('mb-2');
+      li.innerHTML = `<div class="alert alert-secondary p-2 m-0">${msg}</div>`;
+      messagesList.appendChild(li);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    function sendMessage() {
+      const msg = messageInput.value.trim();
+      if (msg !== '') {
+        socket.send(msg);
+        messageInput.value = '';
+      }
+    }
+
+    messageInput.addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
